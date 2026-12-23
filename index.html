@@ -1831,7 +1831,7 @@
         const manifest = {
           name: 'LEVANTE IRON',
           short_name: 'Levante Iron',
-          id: location.origin + (location.pathname || '/'),
+          id: location.pathname || './',
           scope: './',
           start_url: './',
           display: 'standalone',
@@ -1848,6 +1848,17 @@
           const blobUrl = URL.createObjectURL(manifestBlob);
           manifestLink.dataset.blobUrl = blobUrl;
           manifestLink.href = blobUrl;
+        }
+
+        // Verwaiste Blob-Service-Worker aufräumen
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+          navigator.serviceWorker.getRegistrations().then(regs => {
+            regs.forEach(reg => {
+              if (reg.active && reg.active.scriptURL && reg.active.scriptURL.startsWith('blob:')) {
+                reg.unregister().catch(() => {});
+              }
+            });
+          }).catch(() => {});
         }
       } catch {}
     })();
